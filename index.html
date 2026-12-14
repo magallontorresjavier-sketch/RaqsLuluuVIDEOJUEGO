@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#251421">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Raqs Lulúu — El videojuego</title><link rel="stylesheet" href="estilo.css">
+</head><body>
+<main id="app">
+<section id="menu" class="screen active" aria-label="Menú principal">
+  <div class="menu-art"></div><button id="start" class="start-hot" aria-label="Iniciar juego"></button>
+  <nav class="menu-nav"><button id="helpBtn">Cómo jugar</button><button id="creditsBtn">Créditos</button><button id="menuSound" aria-label="Activar o silenciar música">♪ Música</button></nav>
+</section>
+<section id="select" class="screen selection">
+  <header class="selection-head"><button class="back" data-home>‹ Menú</button><img src="IMAGENES/LOGO.webp" alt="Raqs Lulúu — El videojuego"><span class="edition">KASTONMANIA FILMS</span></header>
+  <h1>Elige tu nivel</h1>
+  <div class="levels" id="levelCards"></div>
+  <div class="select-footer"><p>Supera los tres niveles para desbloquear Extremo.</p><button id="rulesBtn">Ver controles</button><button id="resetBtn" class="subtle">Borrar progreso local</button></div>
+</section>
+<section id="game" class="screen">
+  <div id="background" class="game-bg"></div><div class="game-shade"></div>
+  <header class="hud"><div class="hud-level"><span id="levelLabel">NIVEL 01</span><small id="levelName">Fácil</small></div><div class="hud-center"><div class="progress"><i id="songProgress"></i></div><span id="timeLabel">0:00</span></div><div class="stat"><small>PUNTOS</small><strong id="score">000000</strong></div><div class="stat"><small>PRECISIÓN</small><strong id="accuracy">100%</strong></div><button id="pauseBtn" aria-label="Pausar">Ⅱ</button><button id="muteBtn" aria-label="Silenciar audio">♪</button></header>
+  <div class="dance-area"><canvas id="dancer" width="900" height="1200" aria-label="Lulúu bailando"></canvas><div id="reaction" class="reaction"><img id="reactionFace" alt=""><img id="reactionText" alt=""></div><div id="countdown" class="countdown" hidden><b id="countNumber">3</b><img src="IMAGENES/321 A BAILAR.webp" alt="A bailar"></div></div>
+  <aside class="rhythm"><div class="rhythm-top"><span id="streak">Racha × 0</span><span id="comboStatus">COMBO —</span></div><canvas id="notes" width="440" height="570" aria-label="Pistas de ritmo"></canvas><div id="judgment" role="status">PREPÁRATE</div><div class="keys" id="keys"></div><div class="guide">Pulsa al llegar a la línea · Mantén las notas largas</div></aside>
+  <div id="overlay" class="overlay" hidden><div class="dialog"><h2 id="overlayTitle">Pausa</h2><p id="overlayText"></p><div id="overlayActions"></div></div></div>
+  <div id="result" class="result" hidden><div class="result-card"><img id="resultArt" alt=""><h2 id="resultTitle"></h2><p id="resultDetail"></p><div class="result-buttons"><button id="retry">Volver a bailar</button><button id="next">Niveles</button><button data-home>Menú</button></div></div></div>
+</section>
+<section id="credits" class="screen credits"><img src="IMAGENES/CRÉDITOS.webp" alt="Créditos de Raqs Lulúu"><button data-home class="back">‹ Volver</button></section>
+<dialog id="help"><h2>¡A bailar con Lulúu!</h2><p>Presiona la tecla cuando la nota llegue a la línea dorada. Las notas largas requieren mantenerla hasta el final.</p><div class="help-grid"><b>A</b><span>Pecho · Mantén para shimmy</span><b>S</b><span>Hombros · Pulso corto</span><b>K</b><span>Cadera · Mantén para shimmy</span><b>L</b><span>Giro · Mantén la tecla</span></div><p>Si bailas con buena precisión, aparecerán dos notas doradas de combo. Mantén la tecla indicada todo el especial. No se necesitan dos teclas a la vez.</p><p>Los récords se guardan solo en este navegador. No necesitas cuenta.</p><button id="closeHelp">Entendido</button></dialog>
+<noscript>Activa JavaScript para jugar.</noscript>
+</main><script src="datos.js"></script><script src="juego.js"></script></body></html>

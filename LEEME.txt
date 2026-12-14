@@ -1,0 +1,51 @@
+RAQS LULÚU — EL VIDEOJUEGO
+Versión 2.0 (mezcla de audio, voces y coreografía continua)
+Kastonmania / Javier M. Torres
+
+PARA JUGAR
+1. Extrae TODO el archivo ZIP. No abras el index.html dentro del ZIP.
+2. Abre index.html en Chrome, Edge o Firefox actualizado.
+3. Selecciona un nivel; si el navegador bloquea el audio, pulsa Iniciar música.
+4. A = pecho, S = hombros, K = cadera, L = giro.
+   Las notas largas se mantienen hasta el final. También hay botones táctiles.
+   Esc o el botón de pausa detienen la partida.
+
+Para publicar, copia el contenido de la carpeta VIDEOJUEGO (index.html y todas
+sus subcarpetas) a la raíz de tu repositorio de GitHub Pages. Respeta mayúsculas,
+acentos y espacios. No subas el ZIP como único archivo.
+
+SEGUNDA VERSIÓN
+- Se utilizaron los 750 recursos optimizados del director. No se añadieron
+  efectos de sonido, cuentas, publicidad, rastreadores ni servicios externos.
+- Mezcla ajustada según la sonoridad medida de cada MP3. Niveles 1, 3 y 4
+  bajados aproximadamente 12 dB respecto al nivel 2; música atenuada
+  temporalmente durante diálogos. Los archivos originales no se modifican.
+- Mayor presencia de Mariana: rotación sin repetición inmediata de aciertos,
+  errores, cuatro frases de combo, dos llamadas Dum Tek y finales variados.
+  Las voces se reproducen una por una.
+- Coreografías nuevas, más próximas y basadas en transitorios musicales.
+  Las pulsaciones adelantadas válidas se ponen en espera hasta su acento
+  y hasta que termine el movimiento anterior, sin superponer animaciones.
+  Los movimientos se reproducen a 24 FPS como en V1. Los umbrales de
+  acierto son los mismos. El ajuste audiovisual fino requiere prueba real.
+- Los récords y desbloqueos previos se conservan si se juega desde la misma
+  dirección web y navegador. Las puntuaciones V1 y V2 no son directamente
+  comparables porque cambió la cantidad de notas.
+- Fácil, Normal, Difícil disponibles. Extremo se abre tras superar los tres.
+  Umbrales provisionales: 60%, 70%, 80%, 90%.
+- Combos cerca de la mitad y del cierre; si no se alcanza la precisión requerida,
+  aparecen notas alternativas. Las notas no exigen animaciones superpuestas.
+- Récord y progreso guardados con localStorage, únicamente en el dispositivo
+  (si el navegador lo permite). No se transmite información de puntuación.
+  GitHub/Webador pueden mantener sus propios registros de visitas.
+- La música se conserva sin cambios. Antes de publicar, confirma los permisos
+  de la banda sonora y conserva la licencia original de Janevo; el permiso de
+  integrar pistas en el juego no equivale a distribuirlas como música suelta.
+
+PRUEBAS
+Se comprobó la existencia de los archivos, sintaxis JavaScript, separación
+temporal entre notas y combos, y la lógica con simulación de los cuatro
+niveles, aciertos exactos y adelantados/atrasados, errores, notas sostenidas,
+desbloqueo y rotación de voces. En este entorno no se pudo abrir un navegador
+gráfico para probar la reproducción audiovisual real; esta versión requiere
+una prueba en el navegador del director antes de publicación.
