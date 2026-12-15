@@ -96,11 +96,42 @@ function drawDancer(t){if(clip){const elapsed=Math.max(0,t-clip.start);const a=D
  else drawFrame('REPOSO_DANZA',0)
 }
 function overlay(title,text,actions){$('overlayTitle').textContent=title;$('overlayText').textContent=text;const el=$('overlayActions');el.replaceChildren();for(const [label,fn] of actions){const b=document.createElement('button');b.textContent=label;b.onclick=fn;el.append(b)}$('overlay').hidden=false}
+// Keep the percussion timestamps fixed, but change the dance vocabulary on
+// every new run. Tap variants share the same duration; sustained variants
+// must fit inside the original reserved duration. No notes are added at
+// arbitrary times and no two dance clips can overlap.
+function randomizeSequence(notes){
+ let lastKey='',run=0,lastAnim='';
+ const draw=a=>a[Math.floor(Math.random()*a.length)];
+ const taps={A:['PECHO_01','PECHO_02','PECHO_03'],S:['HOMBROS_01'],K:['CADERA_01','CADERA_02','CADERA_03']};
+ const round=x=>Math.round(x*1000)/1000;
+ return notes.map(source=>{
+  const n={...source};
+  if(n.combo){n.key=draw(keys);n.fallback=randomizeSequence(n.fallback)}
+  else if(n.hold){
+   const choices=[];
+   for(const [key,anim] of [['A','PECHO_SHIMMY'],['K','CADERA_SHIMMY'],['L','GIRO']]){
+    const cycle=D.anim[anim].length/24;
+    for(let k=1;k<=(key==='L'?1:4);k++){
+     const hold=round(cycle*k);
+     if(hold<=n.hold+.001&&hold>=n.hold*.77)choices.push({key,anim,hold})
+    }
+   }
+   const alt=choices.filter(c=>run<2||c.key!==lastKey);
+   if(alt.length||choices.length)Object.assign(n,draw(alt.length?alt:choices))
+  }else{
+   const weights=['A','A','A','A','K','K','K','K','S','S'];
+   const eligible=weights.filter(k=>run<2||k!==lastKey);
+   n.key=draw(eligible);const variants=taps[n.key].filter(a=>a!==lastAnim);n.anim=draw(variants.length?variants:taps[n.key])
+  }
+  run=n.key===lastKey?run+1:1;lastKey=n.key;lastAnim=n.anim;return n
+ })
+}
 function initNote(n){return {...n,status:'pending',resolved:!n.combo}}
 async function startLevel(index){
  if(index===3&&!unlocked())return;const id=++runId;stopVoice();held.clear();keyVisual();clip=null;lastFrame=null;loadingError=false;$('result').hidden=true;$('countdown').hidden=true;
- const l=D.levels[index];game={index,l,notes:l.notes.map(initNote),score:0,earned:0,judged:0,streak:0,bestStreak:0,hold:null,queued:null,comboCount:0,correctSinceVoice:0,errorSinceVoice:0,nextRhythmAt:6,lastResult:'PREPÁRATE',errorStreak:0,started:false};
- mode='loading';screen('game');$('background').style.backgroundImage='url("'+url(l.bg)+'")';$('levelLabel').textContent='NIVEL 0'+(index+1);$('levelName').textContent=levelNames[index];$('judgment').textContent='PREPÁRATE';$('comboStatus').textContent='COMBOS 0/2';$('reaction').classList.remove('show');updateHud(0);
+ const l=D.levels[index];game={index,l,notes:randomizeSequence(l.notes).map(initNote),score:0,earned:0,judged:0,streak:0,bestStreak:0,hold:null,queued:null,comboCount:0,comboTotal:l.notes.filter(n=>n.combo).length,correctSinceVoice:0,errorSinceVoice:0,nextRhythmAt:21+Math.random()*8,lastResult:'PREPÁRATE',errorStreak:0,started:false};
+ mode='loading';screen('game');$('background').style.backgroundImage='url("'+url(l.bg)+'")';$('levelLabel').textContent='NIVEL 0'+(index+1);$('levelName').textContent=levelNames[index];$('judgment').textContent='PREPÁRATE';$('comboStatus').textContent='COMBOS 0/'+game.comboTotal;$('reaction').classList.remove('show');updateHud(0);
  music.pause(); // Only local assets; playback begins on completion of the intro.
  overlay('Preparando el escenario','Cargando los primeros movimientos…',[['Volver',choose]]);
  const initial=['REPOSO_DANZA','REPOSO_ESPERA','INICIO DANZA', ...new Set(game.notes.slice(0,5).map(n=>n.anim))];
@@ -119,9 +150,9 @@ function beginSong(){
 }
 function clock(){return music.currentTime||0}
 function scoreAccuracy(){return game?.judged?game.earned/game.judged:1}
-function updateHud(t){if(!game)return;const g=game;$('score').textContent=String(g.score).padStart(6,'0');$('accuracy').textContent=Math.round(scoreAccuracy()*100)+'%';$('streak').textContent='Racha × '+g.streak;$('comboStatus').textContent='COMBOS '+g.comboCount+'/2';$('songProgress').style.width=Math.min(100,100*t/g.l.duration)+'%';$('timeLabel').textContent=fmt(t)+' / '+fmt(g.l.duration)}
+function updateHud(t){if(!game)return;const g=game;$('score').textContent=String(g.score).padStart(6,'0');$('accuracy').textContent=Math.round(scoreAccuracy()*100)+'%';$('streak').textContent='Racha × '+g.streak;$('comboStatus').textContent='COMBOS '+g.comboCount+'/'+g.comboTotal;$('songProgress').style.width=Math.min(100,100*t/g.l.duration)+'%';$('timeLabel').textContent=fmt(t)+' / '+fmt(g.l.duration)}
 function fmt(t){const n=Math.max(0,Math.floor(t));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
-function react(good,text){const f=good?'IMAGEN LUULUU VA BIEN':'IMAGEN LUULUU VA MAL';$('reactionFace').src=asset(f);$('reactionText').src=asset(text);$('reaction').classList.add('show');reactionUntil=performance.now()+2100}
+function react(good,text){const f=good?'IMAGEN LUULUU VA BIEN':'IMAGEN LUULUU VA MAL';$('reactionFace').src=asset(f);$('reactionText').src=asset(text);const r=$('reaction');r.classList.remove('show');void r.offsetWidth;r.classList.add('show');reactionUntil=performance.now()+2800}
 function judge(n,val,label){
  if(n.status==='done'||n.status==='miss')return; n.status=val?'done':'miss';game.judged++;game.earned+=val;game.score+=Math.round(val*(n.combo?500:100));
  if(val){
@@ -200,7 +231,7 @@ function gameUpdate(t){
  // waits for an available voice instead of talking over another phrase.
  if(t>=game.nextRhythmAt && t<game.l.duration-5){
   const specialSoon=game.notes.some(n=>n.combo&&n.resolved&&n.status==='pending'&&n.t-t<5&&n.t>=t);
-  if(!specialSoon&&speakGroup('rhythm'))game.nextRhythmAt=t+12+Math.random()*3
+  if(!specialSoon&&speakGroup('rhythm'))game.nextRhythmAt=t+48+Math.random()*12
  }
  for(const n of game.notes){if(n.status==='pending'&&n.resolved&&t>n.t+game.l.window){judge(n,0,'FALLO');
   if(!clip&&!game.queued&&D.anim.ERRORES&&!game.notes.some(x=>x.status==='pending'&&x.t<t+D.anim.ERRORES.length/24+game.l.window+.1))setClip('ERRORES',t)}}
@@ -236,7 +267,7 @@ function finish(){
  for(const n of g.notes){if((n.status==='pending'||n.status==='queued')&&n.resolved)judge(n,0,'FALLO')}
  const a=scoreAccuracy(),pass=a>=g.l.pass;mode='result';resultTimer=performance.now()/1000;held.clear();keyVisual();music.pause();stopVoice();setClip(pass?'VICTORIA':'DERROTA',0);const old=saved[g.index+1]||{};const previouslyUnlocked=unlocked();saved[g.index+1]={best:Math.max(old.best||0,g.score),passed:!!old.passed||pass};persist();
  $('resultArt').src=asset(pass?'LOGRADO':'INTENTA NUEVAMENTE');$('resultTitle').textContent=pass?'¡Nivel superado!':'¡Intenta de nuevo!';
- $('resultDetail').textContent=g.score+' puntos · '+Math.round(a*100)+'% precisión\nRacha máxima: '+g.bestStreak+' · Combos: '+g.comboCount+'/2'+(!previouslyUnlocked&&unlocked()?'\n¡Nivel Extremo desbloqueado!':'');
+ $('resultDetail').textContent=g.score+' puntos · '+Math.round(a*100)+'% precisión\nRacha máxima: '+g.bestStreak+' · Combos: '+g.comboCount+'/'+g.comboTotal+(!previouslyUnlocked&&unlocked()?'\n¡Nivel Extremo desbloqueado!':'');
  $('result').hidden=false;speakGroup(pass?'victory':'defeat',true)
 }
 music.addEventListener('ended',()=>{if(mode==='playing')finish()});
