@@ -130,7 +130,7 @@ function randomizeSequence(notes){
 function initNote(n){return {...n,status:'pending',resolved:!n.combo}}
 async function startLevel(index){
  if(index===3&&!unlocked())return;const id=++runId;stopVoice();held.clear();keyVisual();clip=null;lastFrame=null;loadingError=false;$('result').hidden=true;$('countdown').hidden=true;
- const l=D.levels[index];game={index,l,notes:randomizeSequence(l.notes).map(initNote),score:0,earned:0,judged:0,streak:0,bestStreak:0,hold:null,queued:null,comboCount:0,comboTotal:l.notes.filter(n=>n.combo).length,correctSinceVoice:0,errorSinceVoice:0,nextRhythmAt:21+Math.random()*8,lastResult:'PREPÁRATE',errorStreak:0,started:false};
+ const l=D.levels[index];game={index,l,notes:randomizeSequence(l.notes).map(initNote),score:0,earned:0,judged:0,streak:0,bestStreak:0,hold:null,queued:null,comboCount:0,comboTotal:l.notes.filter(n=>n.combo).length,correctSinceVoice:0,errorSinceVoice:0,nextRhythmAt:15+Math.random()*4,rhythmCalls:0,lastResult:'PREPÁRATE',errorStreak:0,started:false};
  mode='loading';screen('game');$('background').style.backgroundImage='url("'+url(l.bg)+'")';$('levelLabel').textContent='NIVEL 0'+(index+1);$('levelName').textContent=levelNames[index];$('judgment').textContent='PREPÁRATE';$('comboStatus').textContent='COMBOS 0/'+game.comboTotal;$('reaction').classList.remove('show');updateHud(0);
  music.pause(); // Only local assets; playback begins on completion of the intro.
  overlay('Preparando el escenario','Cargando los primeros movimientos…',[['Volver',choose]]);
@@ -229,9 +229,9 @@ function gameUpdate(t){
  runQueued(t);
  // Periodic spoken rhythm calls, alternating both recordings. The next call
  // waits for an available voice instead of talking over another phrase.
- if(t>=game.nextRhythmAt && t<game.l.duration-5){
+ if(game.rhythmCalls<3 && t>=game.nextRhythmAt && t<game.l.duration-5){
   const specialSoon=game.notes.some(n=>n.combo&&n.resolved&&n.status==='pending'&&n.t-t<5&&n.t>=t);
-  if(!specialSoon&&speakGroup('rhythm'))game.nextRhythmAt=t+48+Math.random()*12
+  if(!specialSoon&&speakGroup('rhythm')){game.rhythmCalls++;game.nextRhythmAt=t+30+Math.random()*6}
  }
  for(const n of game.notes){if(n.status==='pending'&&n.resolved&&t>n.t+game.l.window){judge(n,0,'FALLO');
   if(!clip&&!game.queued&&D.anim.ERRORES&&!game.notes.some(x=>x.status==='pending'&&x.t<t+D.anim.ERRORES.length/24+game.l.window+.1))setClip('ERRORES',t)}}
